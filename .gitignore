@@ -1,0 +1,17 @@
+# Raw data is not committed (LendingClub file is large; download it yourself)
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Web
+web/node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+.vscode/

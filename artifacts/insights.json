@@ -1,0 +1,421 @@
+{
+  "kpis": {
+    "loans": 100000,
+    "default_rate": 21.2,
+    "avg_loan_amount": 14479,
+    "avg_fico": 696
+  },
+  "by_grade": [
+    {
+      "name": "A",
+      "default_rate": 6.56,
+      "loans": 17183
+    },
+    {
+      "name": "B",
+      "default_rate": 14.77,
+      "loans": 28939
+    },
+    {
+      "name": "C",
+      "default_rate": 23.73,
+      "loans": 28477
+    },
+    {
+      "name": "D",
+      "default_rate": 31.24,
+      "loans": 15006
+    },
+    {
+      "name": "E",
+      "default_rate": 39.79,
+      "loans": 7217
+    },
+    {
+      "name": "F",
+      "default_rate": 45.68,
+      "loans": 2465
+    },
+    {
+      "name": "G",
+      "default_rate": 49.23,
+      "loans": 713
+    }
+  ],
+  "by_term": [
+    {
+      "name": "60 months",
+      "default_rate": 33.87,
+      "loans": 24659
+    },
+    {
+      "name": "36 months",
+      "default_rate": 17.05,
+      "loans": 75341
+    }
+  ],
+  "by_purpose": [
+    {
+      "name": "small_business",
+      "default_rate": 33.36,
+      "loans": 1127
+    },
+    {
+      "name": "moving",
+      "default_rate": 24.23,
+      "loans": 652
+    },
+    {
+      "name": "medical",
+      "default_rate": 23.96,
+      "loans": 1102
+    },
+    {
+      "name": "house",
+      "default_rate": 23.75,
+      "loans": 539
+    },
+    {
+      "name": "other",
+      "default_rate": 22.58,
+      "loans": 5841
+    },
+    {
+      "name": "debt_consolidation",
+      "default_rate": 22.38,
+      "loans": 58037
+    },
+    {
+      "name": "vacation",
+      "default_rate": 21.41,
+      "loans": 682
+    },
+    {
+      "name": "major_purchase",
+      "default_rate": 20.38,
+      "loans": 2174
+    },
+    {
+      "name": "home_improvement",
+      "default_rate": 18.38,
+      "loans": 6685
+    },
+    {
+      "name": "credit_card",
+      "default_rate": 18.11,
+      "loans": 21768
+    },
+    {
+      "name": "car",
+      "default_rate": 14.66,
+      "loans": 1112
+    },
+    {
+      "name": "wedding",
+      "default_rate": 12.92,
+      "loans": 178
+    }
+  ],
+  "by_home_ownership": [
+    {
+      "name": "RENT",
+      "default_rate": 24.76,
+      "loans": 39617
+    },
+    {
+      "name": "OWN",
+      "default_rate": 21.78,
+      "loans": 10878
+    },
+    {
+      "name": "MORTGAGE",
+      "default_rate": 18.22,
+      "loans": 49475
+    }
+  ],
+  "by_emp_length": [
+    {
+      "name": "< 1 yr",
+      "default_rate": 21.92,
+      "loans": 8006
+    },
+    {
+      "name": "1 yr",
+      "default_rate": 22.29,
+      "loans": 6859
+    },
+    {
+      "name": "2 yrs",
+      "default_rate": 20.8,
+      "loans": 9160
+    },
+    {
+      "name": "3 yrs",
+      "default_rate": 20.97,
+      "loans": 7950
+    },
+    {
+      "name": "4 yrs",
+      "default_rate": 20.91,
+      "loans": 6060
+    },
+    {
+      "name": "5 yrs",
+      "default_rate": 20.86,
+      "loans": 6370
+    },
+    {
+      "name": "6 yrs",
+      "default_rate": 19.97,
+      "loans": 4613
+    },
+    {
+      "name": "7 yrs",
+      "default_rate": 21.08,
+      "loans": 4465
+    },
+    {
+      "name": "8 yrs",
+      "default_rate": 21.05,
+      "loans": 4376
+    },
+    {
+      "name": "9 yrs",
+      "default_rate": 20.52,
+      "loans": 3641
+    },
+    {
+      "name": "10+ yrs",
+      "default_rate": 20.16,
+      "loans": 32521
+    }
+  ],
+  "distributions": {
+    "fico_range_low": [
+      {
+        "name": "<660",
+        "paid": 37,
+        "defaulted": 6,
+        "default_rate": 13.95
+      },
+      {
+        "name": "660-679",
+        "paid": 25002,
+        "defaulted": 9009,
+        "default_rate": 26.49
+      },
+      {
+        "name": "680-699",
+        "paid": 20755,
+        "defaulted": 6201,
+        "default_rate": 23.0
+      },
+      {
+        "name": "700-719",
+        "paid": 14847,
+        "defaulted": 3279,
+        "default_rate": 18.09
+      },
+      {
+        "name": "720-749",
+        "paid": 11026,
+        "defaulted": 1898,
+        "default_rate": 14.69
+      },
+      {
+        "name": "750+",
+        "paid": 7134,
+        "defaulted": 806,
+        "default_rate": 10.15
+      }
+    ],
+    "int_rate": [
+      {
+        "name": "<8%",
+        "paid": 14275,
+        "defaulted": 980,
+        "default_rate": 6.42
+      },
+      {
+        "name": "8-12%",
+        "paid": 24057,
+        "defaulted": 4144,
+        "default_rate": 14.69
+      },
+      {
+        "name": "12-16%",
+        "paid": 24117,
+        "defaulted": 7039,
+        "default_rate": 22.59
+      },
+      {
+        "name": "16-20%",
+        "paid": 11634,
+        "defaulted": 5493,
+        "default_rate": 32.07
+      },
+      {
+        "name": "20-25%",
+        "paid": 3707,
+        "defaulted": 2511,
+        "default_rate": 40.38
+      },
+      {
+        "name": "25%+",
+        "paid": 1011,
+        "defaulted": 1032,
+        "default_rate": 50.51
+      }
+    ],
+    "dti": [
+      {
+        "name": "0-10",
+        "paid": 15345,
+        "defaulted": 2935,
+        "default_rate": 16.06
+      },
+      {
+        "name": "10-20",
+        "paid": 34005,
+        "defaulted": 7882,
+        "default_rate": 18.82
+      },
+      {
+        "name": "20-30",
+        "paid": 22813,
+        "defaulted": 7429,
+        "default_rate": 24.57
+      },
+      {
+        "name": "30-40",
+        "paid": 6248,
+        "defaulted": 2768,
+        "default_rate": 30.7
+      },
+      {
+        "name": "40+",
+        "paid": 353,
+        "defaulted": 177,
+        "default_rate": 33.4
+      }
+    ],
+    "revol_util": [
+      {
+        "name": "0-20%",
+        "paid": 9702,
+        "defaulted": 1972,
+        "default_rate": 16.89
+      },
+      {
+        "name": "20-40%",
+        "paid": 17754,
+        "defaulted": 4202,
+        "default_rate": 19.14
+      },
+      {
+        "name": "40-60%",
+        "paid": 21352,
+        "defaulted": 5945,
+        "default_rate": 21.78
+      },
+      {
+        "name": "60-80%",
+        "paid": 18672,
+        "defaulted": 5542,
+        "default_rate": 22.89
+      },
+      {
+        "name": "80%+",
+        "paid": 11269,
+        "defaulted": 3526,
+        "default_rate": 23.83
+      }
+    ],
+    "inq_last_6mths": [
+      {
+        "name": "0",
+        "paid": 46198,
+        "defaulted": 10931,
+        "default_rate": 19.13
+      },
+      {
+        "name": "1",
+        "paid": 21220,
+        "defaulted": 6170,
+        "default_rate": 22.53
+      },
+      {
+        "name": "2",
+        "paid": 7520,
+        "defaulted": 2580,
+        "default_rate": 25.54
+      },
+      {
+        "name": "3",
+        "paid": 2717,
+        "defaulted": 1059,
+        "default_rate": 28.05
+      },
+      {
+        "name": "4+",
+        "paid": 1144,
+        "defaulted": 459,
+        "default_rate": 28.63
+      }
+    ]
+  },
+  "correlation_with_default": [
+    {
+      "feature": "Interest rate",
+      "corr": 0.259
+    },
+    {
+      "feature": "FICO score",
+      "corr": -0.128
+    },
+    {
+      "feature": "Debt-to-income",
+      "corr": 0.086
+    },
+    {
+      "feature": "Loan amount",
+      "corr": 0.072
+    },
+    {
+      "feature": "Credit inquiries (6 mo)",
+      "corr": 0.065
+    },
+    {
+      "feature": "Revolving utilization",
+      "corr": 0.054
+    },
+    {
+      "feature": "Annual income",
+      "corr": -0.037
+    },
+    {
+      "feature": "Open credit lines",
+      "corr": 0.03
+    },
+    {
+      "feature": "Public records",
+      "corr": 0.028
+    },
+    {
+      "feature": "Delinquencies (2 yrs)",
+      "corr": 0.02
+    },
+    {
+      "feature": "Revolving balance",
+      "corr": -0.019
+    },
+    {
+      "feature": "Employment length",
+      "corr": -0.014
+    },
+    {
+      "feature": "Total credit lines",
+      "corr": -0.011
+    }
+  ]
+}
