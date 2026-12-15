@@ -4,6 +4,9 @@ An end-to-end credit risk project: probability-of-default models trained on Lend
 2007–2018, compared across three algorithms, explained with SHAP, turned into risk tiers, served through
 a FastAPI endpoint and shown in a React dashboard.
 
+**Live dashboard:** https://guntej-khurana2923.github.io/Credit-Risk-Prediction/ (scores applicants
+directly in your browser; nothing to install).
+
 ![Model performance page](docs/model-performance.png)
 
 ## Results
@@ -69,7 +72,9 @@ instead. The lower AUC (0.711) reflects a harder, more representative test, not 
 
 ```
 pipeline/train.py      data prep, model comparison, SHAP, risk tiers, JSON export
+pipeline/export_browser_model.py   exports the served model's trees for in-browser scoring
 api/main.py            FastAPI: /score, /metrics, /insights, /health
+web/src/model.js       in-browser scoring + exact TreeSHAP (matches XGBoost to < 1e-6)
 artifacts/             trained model + metrics.json + insights.json
 web/                   React (Vite + Tailwind + Recharts) dashboard
 docs/                  screenshots
@@ -94,13 +99,20 @@ cd web && npm install && npm run dev
 
 The trained model and metrics are committed, so steps 3 and 4 work without retraining.
 
+### How the live dashboard scores applicants
+
+The training script exports the served XGBoost model (all 100 trees plus the preprocessing) to
+`web/public/data/model.json`. `web/src/model.js` rebuilds the input features, sums the trees and computes
+exact TreeSHAP values in JavaScript. On 25 reference applicants scored in Python, the browser version
+matches XGBoost's probabilities and SHAP values to within 1e-6 and assigns the same risk tier every time.
+So the hosted site needs no server.
+
 ### Deploy
 
 - **Dashboard:** `.github/workflows/pages.yml` builds `web/` and publishes it to GitHub Pages on every push
-  to `main` (enable Pages → "GitHub Actions" in the repo settings).
-- **API:** `render.yaml` deploys the FastAPI service to Render's free tier. Set the repository variable
-  `SCORING_API_URL` to its URL so the hosted dashboard can score applicants. Without it, the Data Insights
-  and Model Performance pages still work; only live scoring needs the API.
+  to `main` (Settings → Pages → Source: "GitHub Actions").
+- **API (optional):** the FastAPI service is for programmatic access. `render.yaml` deploys it to Render's
+  free tier; the dashboard does not depend on it.
 
 ## Limitations
 

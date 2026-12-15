@@ -569,6 +569,10 @@ def main():
         t.mkdir(parents=True, exist_ok=True)
         (t / "metrics.json").write_text(json.dumps(metrics_payload, indent=2))
         (t / "insights.json").write_text(json.dumps(insights_payload, indent=2))
+    if args.web_data:
+        # Lets the dashboard score applicants in the browser, without the API.
+        from export_browser_model import export
+        export(out, Path(args.web_data) / "model.json")
     print(f"Saved artifacts to {out.resolve()} in {time.time() - t0:.0f}s")
 
 

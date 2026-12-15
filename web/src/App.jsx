@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { scoreApplicant } from './model.js'
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis, ReferenceLine,
@@ -7,7 +8,6 @@ import {
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const REPO_URL = import.meta.env.VITE_REPO_URL || 'https://github.com/Guntej-Khurana2923/Credit-Risk-Prediction'
 const LINKEDIN_URL = 'https://www.linkedin.com/in/guntej-singh-khurana'
 
@@ -146,6 +146,7 @@ function RiskAssessmentPage({ metrics }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const modelCache = useRef(null)
   const opts = metrics.form.options
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }))
   const cutoff = metrics.cutoff_example
@@ -153,15 +154,23 @@ function RiskAssessmentPage({ metrics }) {
   const submit = async (e) => {
     e.preventDefault()
     setLoading(true); setError(''); setResult(null)
-    const payload = Object.fromEntries(Object.entries(form).filter(([, v]) => v !== ''))
     try {
-      const res = await fetch(`${API_URL}/score`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      // The model runs in the browser: the trees and preprocessing are loaded once from model.json.
+      if (!modelCache.current) {
+        const res = await fetch('./data/model.json')
+        if (!res.ok) throw new Error(`model.json: HTTP ${res.status}`)
+        modelCache.current = await res.json()
+      }
+      const r = scoreApplicant(modelCache.current, form)
+      setResult({
+        probability_of_default: r.probability,
+        risk_tier: r.tier,
+        tier_index: r.tierIndex,
+        tier_observed_default_rate: metrics.risk_tiers[r.tierIndex].observed_default_rate,
+        drivers: r.drivers,
       })
-      if (!res.ok) throw new Error((await res.json()).detail?.[0]?.msg || `HTTP ${res.status}`)
-      setResult(await res.json())
     } catch (err) {
-      setError(`Could not reach the scoring API at ${API_URL}. Start it with "uvicorn api.main:app" (see README). ${err.message}`)
+      setError(`Could not load the model. ${err.message}`)
     } finally {
       setLoading(false)
     }
@@ -190,8 +199,9 @@ function RiskAssessmentPage({ metrics }) {
       <Card className="flex-1 !p-8">
         <h2 className="text-2xl font-bold text-gray-50 mb-2">Assess Loan Risk</h2>
         <p className="text-gray-300 mb-6 text-sm">
-          Enter a hypothetical applicant. The borrower-only XGBoost model returns a probability of default,
-          a risk tier and the SHAP drivers behind the score. Fields start at the training-set median.
+          Enter a hypothetical applicant. The borrower-only XGBoost model runs right here in your browser and
+          returns a probability of default, a risk tier and the SHAP drivers behind the score. Fields start at the
+          training-set median.
         </p>
         <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{MAIN_FIELDS.filter((k) => k in form).map(renderField)}</div>
