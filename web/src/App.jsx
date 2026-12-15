@@ -8,7 +8,7 @@ import {
 // Configuration
 // ---------------------------------------------------------------------------
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
-const REPO_URL = import.meta.env.VITE_REPO_URL || 'https://github.com/GITHUB_USER/credit-risk-dashboard'
+const REPO_URL = import.meta.env.VITE_REPO_URL || 'https://github.com/Guntej-Khurana2923/Credit-Risk-Prediction'
 const LINKEDIN_URL = 'https://www.linkedin.com/in/guntej-singh-khurana'
 
 const COLORS = {
