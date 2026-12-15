@@ -1,131 +1,148 @@
-# CreditGuard – LendingClub Credit Risk Model & Dashboard
+# Credit Risk Prediction (LendingClub)
 
-An end-to-end credit risk project: probability-of-default models trained on LendingClub loans issued
-2007–2018, compared across three algorithms, explained with SHAP, turned into risk tiers, served through
-a FastAPI endpoint and shown in a React dashboard.
+I built this to predict which LendingClub loans default, explain each prediction, and put the model in
+a dashboard that anyone can try.
 
-**Live dashboard:** https://guntej-khurana2923.github.io/Credit-Risk-Prediction/ (scores applicants
-directly in your browser; nothing to install).
+**Live dashboard:** https://guntej-khurana2923.github.io/Credit-Risk-Prediction/
 
 ![Model performance page](docs/model-performance.png)
 
+## What's in it
+
+- Default prediction on 100,000 LendingClub loans issued between 2007 and 2018
+- Logistic Regression, Random Forest and XGBoost compared on the same train/test split
+- SHAP explanations for the model overall and for each applicant
+- Five risk tiers and a simple approval cut-off analysis
+- A FastAPI scoring service
+- A React dashboard that runs the model in the browser, so it needs no server
+
 ## Results
 
-Random sample of **100,000 finished loans** (fully paid or defaulted) out of 1,369,566 in LendingClub's
-2007–2018 accepted-loans file. Default rate 21.2%. Stratified 80/20 split, so all metrics below are on
-**20,000 held-out loans**. Recall, precision and accuracy use a 0.5 threshold.
+I sampled 100,000 finished loans (paid off or defaulted) at random from the 1.37 million in
+LendingClub's 2007–2018 file. 21.2% of them defaulted. All numbers below are on a held-out test set
+of 20,000 loans. Recall and precision use a 0.5 threshold.
 
-| Feature set | Model | ROC-AUC | PR-AUC | KS | Recall (defaults) | Precision (defaults) |
+| Features | Model | ROC-AUC | PR-AUC | KS | Recall | Precision |
 |---|---|---|---|---|---|---|
-| Full (incl. interest rate & grade) | Logistic Regression | 0.710 | 0.388 | 0.304 | 66.5% | 32.9% |
+| All, incl. interest rate and grade | Logistic Regression | 0.710 | 0.388 | 0.304 | 66.5% | 32.9% |
 | | Random Forest | 0.708 | 0.384 | 0.301 | 59.9% | 34.8% |
-| | **XGBoost** | **0.711** | **0.392** | **0.305** | 65.1% | 33.6% |
-| Borrower-only | Logistic Regression | 0.694 | 0.373 | 0.285 | 63.7% | 32.6% |
+| | XGBoost | 0.711 | 0.392 | 0.305 | 65.1% | 33.6% |
+| Borrower data only | Logistic Regression | 0.694 | 0.373 | 0.285 | 63.7% | 32.6% |
 | | Random Forest | 0.692 | 0.368 | 0.283 | 53.8% | 34.4% |
-| | **XGBoost** (served) | **0.697** | **0.378** | **0.293** | 62.2% | 33.0% |
+| | XGBoost (used in the dashboard) | 0.697 | 0.378 | 0.293 | 62.2% | 33.0% |
 
-**What the numbers say**
+A few things I took from this:
 
-- **The three algorithms land within 0.005 AUC of each other.** The signal is in the features, not the
-  algorithm, so a simple logistic regression is a defensible production choice.
-- **LendingClub's own pricing adds about 0.014 AUC.** Interest rate and grade are known at origination, so
-  they are not leakage, but they already encode LendingClub's internal scorecard. The dashboard scores with
-  the **borrower-only** model, since a lender's rate is an output of its risk view, not an input to it.
-- **Top SHAP drivers:** interest rate, debt-to-income, loan term (60 vs 36 months), home ownership and FICO.
-  Without the pricing fields, loan term and FICO lead.
-- **Accuracy (≈65%) is below the 79% from predicting "no default" for everyone.** That is deliberate:
-  class weighting (`scale_pos_weight` 3.72) trades accuracy for catching about 62–65% of defaults.
+- The three algorithms finish within 0.005 AUC of each other. The data limits performance more than
+  the choice of model does.
+- LendingClub's interest rate and grade are known when the loan is issued, so they aren't leakage.
+  But they are LendingClub's own risk assessment, so I also trained without them. That only costs
+  0.014 AUC, which means most of the signal comes from the borrower's data. The dashboard uses this
+  borrower-only model.
+- The biggest SHAP drivers are interest rate, debt-to-income, loan term, home ownership and FICO.
+  Without interest rate and grade, loan term and FICO move to the top.
+- Accuracy is about 65%, lower than the 79% you would get by predicting "no default" for everyone.
+  That is on purpose: I weighted the classes (`scale_pos_weight` 3.72) so the model catches around
+  two thirds of defaults instead of none.
 
-**Risk tiers** (borrower-only XGBoost, quintile cut-offs set on training scores, applied to test loans):
+Risk tiers from the borrower-only XGBoost model (cut-offs set on the training scores, applied to the
+test loans):
 
 | Tier | Very low | Low | Medium | High | Very high |
 |---|---|---|---|---|---|
-| Observed default rate | 7.7% | 13.6% | 19.2% | 26.4% | 39.8% |
+| Default rate | 7.7% | 13.6% | 19.2% | 26.4% | 39.8% |
 
-Declining only the "Very high" tier would approve 80.2% of applicants, cut the default rate from 21.2% to
-16.6% and avoid 37.1% of all defaults. This is illustrative: it ignores interest income and loss severity.
+If a lender declined only the "Very high" tier, it would still approve 80.2% of applicants, the
+default rate would drop from 21.2% to 16.6%, and 37.1% of all defaults would be avoided. This
+ignores interest income and loss severity, so treat it as an illustration, not a lending policy.
 
-## Method
+## How it works
 
-1. **Target:** charged off, defaulted or 31–120 days late = 1; fully paid = 0. Loans still running
-   (Current, In Grace Period, 16–30 days late) are dropped.
-2. **Leakage control:** only fields known when the loan is issued are used. Payments received,
-   recoveries, settlement and hardship fields, and later FICO pulls are never selected.
-3. **Features:** loan amount, term, annual income, DTI, FICO, inquiries, delinquencies, public records,
-   open/total credit lines, revolving balance and utilization, employment length, home ownership,
-   verification status, purpose, state, application type (+ interest rate, grade, sub-grade in the full set).
-4. **Preprocessing:** median/mode imputation, one-hot encoding (dense, because XGBoost reads zeros in a
-   sparse matrix as missing values), scaling for logistic regression only.
-5. **Models:** class-weighted Logistic Regression, Random Forest (300 trees) and XGBoost (100 trees, depth 5,
-   learning rate 0.1), all on the same split.
-6. **Explainability:** SHAP TreeExplainer on XGBoost; one-hot columns are summed back to their original
-   feature before ranking.
+1. **Target.** Charged off, defaulted, or 31–120 days late = 1. Fully paid = 0. Loans still running
+   are dropped because their outcome isn't known yet.
+2. **No leakage.** Only fields available when someone applies are used. Payments, recoveries,
+   settlements and later FICO pulls are left out.
+3. **Features.** Loan amount, term, income, DTI, FICO, inquiries, delinquencies, public records,
+   credit lines, revolving balance and utilization, employment length, home ownership, income
+   verification, purpose, state and application type. The full model also gets interest rate,
+   grade and sub-grade.
+4. **Preprocessing.** Median or most-frequent imputation and one-hot encoding, inside a
+   scikit-learn pipeline. Scaling for Logistic Regression only. The one-hot output is dense on
+   purpose, because XGBoost treats zeros in a sparse matrix as missing values.
+5. **Models.** Class-weighted Logistic Regression, Random Forest (300 trees) and XGBoost (100 trees,
+   depth 5, learning rate 0.1), all trained on the same stratified 80/20 split.
+6. **Explanations.** TreeSHAP on XGBoost. The one-hot columns are added back together so each
+   original feature, like state, gets one value.
 
-### Reproducing the original notebook
+### The dashboard runs the model in your browser
 
-This started as an exploratory notebook that used the **first 100,000 rows** of the file. Running the same
-setup here reproduces it: 88,333 finished loans, 20.43% default rate, XGBoost ROC-AUC **0.736**. Those rows
-only cover loans issued **October–December 2015**, so this version samples randomly across all years
-instead. The lower AUC (0.711) reflects a harder, more representative test, not a worse model.
+GitHub Pages can only serve static files, so instead of calling a server, the dashboard downloads
+the model itself. `pipeline/export_browser_model.py` writes the 100 XGBoost trees and the
+preprocessing to `web/public/data/model.json` (293 KB). `web/src/model.js` rebuilds the inputs, adds
+up the trees and computes exact TreeSHAP values in JavaScript, which takes about 4 ms per applicant.
 
-## Project structure
+To check it, `web/scripts/check-model.mjs` scores 25 reference applicants and compares them with
+Python. Probabilities and SHAP values match to within 1e-6, and the risk tier is the same in all 25.
+
+### Where this started
+
+The first version was a notebook that used the first 100,000 rows of the file. Running that setup
+again gives the same 88,333 loans, a 20.43% default rate and an AUC of 0.736. Those rows turned out
+to be only loans issued in October–December 2015, so this version samples across all years. The
+lower AUC (0.711) comes from a harder and more representative test, not a worse model.
+
+## Project layout
 
 ```
-pipeline/train.py      data prep, model comparison, SHAP, risk tiers, JSON export
-pipeline/export_browser_model.py   exports the served model's trees for in-browser scoring
-api/main.py            FastAPI: /score, /metrics, /insights, /health
-web/src/model.js       in-browser scoring + exact TreeSHAP (matches XGBoost to < 1e-6)
-artifacts/             trained model + metrics.json + insights.json
-web/                   React (Vite + Tailwind + Recharts) dashboard
-docs/                  screenshots
+pipeline/train.py                   data prep, model comparison, SHAP, risk tiers, JSON export
+pipeline/export_browser_model.py    exports the served model for in-browser scoring
+api/main.py                         FastAPI service: /score, /metrics, /insights, /health
+artifacts/                          trained model, metrics.json, insights.json
+web/                                React dashboard (Vite, Tailwind, Recharts)
+web/src/model.js                    in-browser scoring and TreeSHAP
+web/scripts/check-model.mjs         checks the browser model against Python
+docs/                               screenshots
 ```
 
-## Run it locally
+## Running it yourself
 
 ```bash
-# 1. Python environment
 pip install -r requirements.txt
 
-# 2. Data: download accepted_2007_to_2018Q4.csv.gz from Kaggle
-#    (wordsforthewise/lending-club) into data/, then train (~1 minute)
+# Download accepted_2007_to_2018Q4.csv.gz from Kaggle (wordsforthewise/lending-club)
+# into data/, then train. Takes about a minute.
 python pipeline/train.py --data data/accepted_2007_to_2018Q4.csv.gz --sample 100000
 
-# 3. Scoring API
-uvicorn api.main:app --port 8000
-
-# 4. Dashboard (new terminal)
+# Dashboard
 cd web && npm install && npm run dev
+
+# Optional: the API
+uvicorn api.main:app --port 8000
 ```
 
-The trained model and metrics are committed, so steps 3 and 4 work without retraining.
+The trained model and results are already in the repo, so the dashboard and the API work without
+retraining.
 
-### How the live dashboard scores applicants
-
-The training script exports the served XGBoost model (all 100 trees plus the preprocessing) to
-`web/public/data/model.json`. `web/src/model.js` rebuilds the input features, sums the trees and computes
-exact TreeSHAP values in JavaScript. On 25 reference applicants scored in Python, the browser version
-matches XGBoost's probabilities and SHAP values to within 1e-6 and assigns the same risk tier every time.
-So the hosted site needs no server.
-
-### Deploy
-
-- **Dashboard:** `.github/workflows/pages.yml` builds `web/` and publishes it to GitHub Pages on every push
-  to `main` (Settings → Pages → Source: "GitHub Actions").
-- **API (optional):** the FastAPI service is for programmatic access. `render.yaml` deploys it to Render's
-  free tier; the dashboard does not depend on it.
+Every push to `main` rebuilds the dashboard and publishes it to GitHub Pages through
+`.github/workflows/pages.yml`. `render.yaml` can deploy the API to Render if you want it online,
+but the dashboard doesn't depend on it.
 
 ## Limitations
 
-- The train/test split is random, not out-of-time; a production model would be validated on later vintages.
-- Loans issued 2016–2018 are under-represented among finished loans, because many were still running
-  when the data was published.
-- Class weighting inflates raw probabilities. Tiers rank risk well, but the percentage is not a calibrated PD.
-- The cut-off example ignores interest income and loss given default.
+- The test split is random, not out-of-time. A lender would validate on newer loans than it trained on.
+- Loans from 2016–2018 are under-represented among finished loans, because many were still being
+  repaid when the data was published.
+- Class weighting inflates the raw probabilities. The tiers rank risk well, but the percentage isn't
+  a calibrated probability of default.
+- The cut-off example leaves out interest income and loss given default.
+
+Things I'd add next: out-of-time validation, probability calibration, a profit-based cut-off and
+hyperparameter tuning with cross-validation.
 
 ## Data
 
-LendingClub accepted-loans data, 2007–2018Q4, as published on Kaggle. Raw data is not included in this
-repository. Built for learning purposes; not a lending tool.
+LendingClub accepted loans, 2007–2018Q4, from Kaggle. The raw data isn't in this repo because of
+its size. This is a learning project, not a lending tool.
 
 ---
 Guntej Singh Khurana · [LinkedIn](https://www.linkedin.com/in/guntej-singh-khurana)
